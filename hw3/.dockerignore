@@ -1,0 +1,13 @@
+.git
+**/.git
+**/target
+**/.idea
+**/.vscode
+**/*.iml
+**/.DS_Store
+**/.env
+**/.env.*
+**/uploads
+**/artifacts
+**/pgdata
+**/*.log

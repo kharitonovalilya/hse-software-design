@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VyshBuild — Build Reports</title>
+    <style>
+        body { max-width: 70rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #242424; }
+        input, button { font: inherit; margin: 0.25rem 0; padding: 0.25rem 0.5rem; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.5rem; border: 1px solid #ccc; text-align: left; vertical-align: top; }
+        th { background: #f3f3f3; }
+        ul { margin: 0; padding-left: 1.2rem; }
+        li + li { margin-top: 0.35rem; }
+        strong { color: #555; }
+        .passed { color: #216239; }
+        .failed { color: #a02828; }
+    </style>
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <h1>VyshBuild — Build Reports</h1>
+    <p>View submissions and their Java project checks for an assignment.</p>
+    <form id="reports-form">
+        <label for="assignment-id">Assignment ID</label>
+        <input id="assignment-id" name="assignmentId" inputmode="numeric" pattern="[1-9][0-9]*" required>
+        <button type="submit">Show reports</button>
+    </form>
+    <p id="error" class="failed" role="alert" hidden></p>
+    <p id="summary" role="status"></p>
+    <div id="results" class="table-wrap" hidden>
+        <table aria-label="Submission reports">
+            <thead>
+                <tr>
+                    <th scope="col">Student ID</th>
+                    <th scope="col">Submitted at</th>
+                    <th scope="col">File</th>
+                    <th scope="col">Report status</th>
+                    <th scope="col">Checks</th>
+                </tr>
+            </thead>
+            <tbody id="report-rows"></tbody>
+        </table>
+    </div>
+    <p><a href="/swagger-ui/index.html">Swagger UI</a></p>
+</body>
+</html>
