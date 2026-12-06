@@ -1,0 +1,23 @@
+spring:
+  config:
+    import:
+      - "optional:file:./.env[.properties]"
+      - "optional:file:./analysis-service/.env[.properties]"
+  application:
+    name: analysis-vyshbuild.service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8082
+
+submission-service:
+  url: ${SUBMISSION_SERVICE_URL:http://localhost:8081}

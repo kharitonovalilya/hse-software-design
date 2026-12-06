@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: api-gateway
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
+server:
+  port: 8080
+
+submission-service:
+  url: ${SUBMISSION_SERVICE_URL:http://localhost:8081}
+
+analysis-service:
+  url: ${ANALYSIS_SERVICE_URL:http://localhost:8082}
+
+springdoc:
+  override-with-generic-response: false
+  model-converters:
+    java-nullable-property-customizer:
+      enabled: true

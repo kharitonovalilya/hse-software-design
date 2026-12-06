@@ -1,0 +1,78 @@
+name: vyshbuild
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      SUBMISSION_SERVICE_URL: http://submission-service:8081
+      ANALYSIS_SERVICE_URL: http://analysis-service:8082
+    ports:
+      - "8080:8080"
+    depends_on:
+      - submission-service
+      - analysis-service
+
+  submission-service:
+    build:
+      context: .
+      dockerfile: submission-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://submission-db:5432/submission_db
+      DB_USERNAME: submission_user
+      DB_PASSWORD: ${SUBMISSION_DB_PASSWORD:-submission-dev-password}
+      STORAGE_ROOT: /app/artifacts
+    volumes:
+      - submission-artifacts:/app/artifacts
+    depends_on:
+      submission-db:
+        condition: service_healthy
+
+  analysis-service:
+    build:
+      context: .
+      dockerfile: analysis-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://analysis-db:5432/analysis_db
+      DB_USERNAME: analysis_user
+      DB_PASSWORD: ${ANALYSIS_DB_PASSWORD:-analysis-dev-password}
+      SUBMISSION_SERVICE_URL: http://submission-service:8081
+    depends_on:
+      analysis-db:
+        condition: service_healthy
+      submission-service:
+        condition: service_started
+
+  submission-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: submission_db
+      POSTGRES_USER: submission_user
+      POSTGRES_PASSWORD: ${SUBMISSION_DB_PASSWORD:-submission-dev-password}
+    volumes:
+      - submission-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  analysis-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: analysis_db
+      POSTGRES_USER: analysis_user
+      POSTGRES_PASSWORD: ${ANALYSIS_DB_PASSWORD:-analysis-dev-password}
+    volumes:
+      - analysis-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  submission-db-data:
+  analysis-db-data:
+  submission-artifacts:
