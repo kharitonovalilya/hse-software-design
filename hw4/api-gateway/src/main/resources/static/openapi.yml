@@ -1,0 +1,324 @@
+openapi: 3.0.3
+info:
+  title: ВышМаркет
+  version: 1.0.0
+  description: Управление счётом и асинхронная оплата заказов.
+servers:
+  - url: /
+tags:
+  - name: Счета
+  - name: Заказы
+paths:
+  /users/{userId}/accounts:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Счета]
+      summary: Создать счёт
+      operationId: createAccount
+      responses:
+        '201':
+          description: Счёт создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+              example: {accountId: a50424cd-e059-4741-938e-11b3067d20bf, balance: 0.00}
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: У пользователя уже есть счёт
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users/{userId}/accounts/{accountId}/deposits:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      tags: [Счета]
+      summary: Пополнить счёт
+      operationId: deposit
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deposit'
+      responses:
+        '200':
+          description: Операция выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ресурс не найден у пользователя
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ключ идемпотентности уже использован с другими параметрами
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users/{userId}/accounts/{accountId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+      - $ref: '#/components/parameters/AccountId'
+    get:
+      tags: [Счета]
+      summary: Получить баланс
+      operationId: getBalance
+      responses:
+        '200':
+          description: Операция выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ресурс не найден у пользователя
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users/{userId}/orders:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Заказы]
+      summary: Создать заказ и запустить оплату
+      operationId: createOrder
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrder'
+      responses:
+        '202':
+          description: Заказ принят, оплата выполняется асинхронно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatus'
+              example: {orderId: b25af88a-d698-463a-b9b7-bb278d478ddd, status: NEW}
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Ключ идемпотентности уже использован с другими параметрами
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      tags: [Заказы]
+      summary: Получить список заказов
+      operationId: listOrders
+      responses:
+        '200':
+          description: Операция выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orders'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users/{userId}/orders/{orderId}/status:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Заказы]
+      summary: Получить статус заказа
+      operationId: getOrderStatus
+      responses:
+        '200':
+          description: Операция выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatus'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Ресурс не найден у пользователя
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: UUID операции. Повтор с совпадающими параметрами возвращает исходный ответ.
+      schema: {type: string, format: uuid}
+      example: a8193e31-0e19-4673-bf31-1494a4b67f1e
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: UUID пользователя.
+      schema: {type: string, format: uuid}
+      example: f4e5048b-f873-4569-8816-2a7f1320f95e
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      description: UUID из ответа на создание счёта.
+      schema: {type: string, format: uuid}
+      example: a50424cd-e059-4741-938e-11b3067d20bf
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: UUID из ответа на создание заказа.
+      schema: {type: string, format: uuid}
+      example: b25af88a-d698-463a-b9b7-bb278d478ddd
+  schemas:
+    Account:
+      type: object
+      required: [accountId, balance]
+      properties:
+        accountId: {type: string, format: uuid, example: a50424cd-e059-4741-938e-11b3067d20bf}
+        balance: {type: number, minimum: 0, multipleOf: 0.01, example: 700.00}
+    Deposit:
+      type: object
+      required: [amount]
+      properties:
+        amount: {type: number, minimum: 0, exclusiveMinimum: true, multipleOf: 0.01, example: 1000.00}
+    CreateOrder:
+      type: object
+      required: [amount, description]
+      properties:
+        amount: {type: number, minimum: 0, multipleOf: 0.01, example: 300.00}
+        description: {type: string, minLength: 1, maxLength: 500, example: Наушники}
+    OrderStatus:
+      type: object
+      required: [orderId, status]
+      properties:
+        orderId: {type: string, format: uuid, example: b25af88a-d698-463a-b9b7-bb278d478ddd}
+        status: {type: string, enum: [NEW, FINISHED, CANCELLED], example: FINISHED}
+    Orders:
+      type: array
+      items:
+        allOf:
+          - $ref: '#/components/schemas/OrderStatus'
+          - $ref: '#/components/schemas/CreateOrder'
+    Problem:
+      type: object
+      properties:
+        title: {type: string, example: Not Found}
+        status: {type: integer, example: 404}
+        detail: {type: string, example: Order not found}
