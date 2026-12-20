@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  mvc:
+    problemdetails:
+      enabled: true
+
+market:
+  gateway:
+    orders-url: ${ORDERS_URL:http://localhost:8081}
+    payments-url: ${PAYMENTS_URL:http://localhost:8082}
+    connect-timeout: 2s
+    read-timeout: 12s
+
+springdoc:
+  swagger-ui:
+    url: /openapi.yml
+    disable-swagger-default-url: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
